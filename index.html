@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Manifold Line-up Puzzles</title>
+<meta name="theme-color" content="#14213d"><meta name="description" content="Cargo manifold line-up puzzles for DNS cadets">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Manifold">
+<style>
+/* VOICE: practical deck-officer teaching aid, calm and exact
+   IDEA: the manifold plan view on a cargo control room drawing
+   PICTURE: large live manifold diagram, fittings drawn on reveal
+   COLOUR/TYPE: white ground, navy ink, his red port / green stbd lines, blue shore hose; Barlow Condensed headings
+   LAYOUT: title, task card + controls, big diagram, answer panel, rules */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1624);--ink:light-dark(#14213d,#e6ecf5);--mut:light-dark(#5b6780,#9aa8c0);--line:light-dark(#dfe5ef,#26344d);--card:light-dark(#f4f7fb,#152238);--p:#d64545;--s:#1f9d55;--pf:light-dark(#f2c4c4,#5a2a2a);--sf:light-dark(#bfe3cd,#1f4a32);--fit:light-dark(#14213d,#f0f4fa);--hose:#1d6fd8;--acc:#1d6fd8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px);max-width:1240px;margin:0 auto}
+h1{font:700 clamp(30px,4vw,44px)/1.05 "Arial Narrow","Roboto Condensed",Arial,sans-serif;margin:0 0 4px;text-wrap:balance}
+h2{font:700 22px/1.1 "Arial Narrow","Roboto Condensed",Arial,sans-serif;margin:0 0 8px}
+.sub{color:var(--mut);margin:0 0 18px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:14px}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grp>span{color:var(--mut);font-size:14px;margin-right:4px}
+button{font:600 15px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--acc);color:#fff;border-color:var(--acc)}
+.task{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline;margin-bottom:10px}
+.task b{font:700 24px "Arial Narrow","Roboto Condensed",Arial,sans-serif}
+.task small{display:block;color:var(--mut);font-size:13px}
+.fig{position:relative;width:100%;aspect-ratio:1000/650;max-height:72vh;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.ans{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:10px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+ol{margin:6px 0 0;padding-left:22px}li{margin:3px 0}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--acc);color:#fff;margin-left:6px}
+.tag.alt{background:var(--mut)}
+.hint{color:var(--mut);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.lbl{cursor:pointer}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.rot{display:none;color:var(--mut);font-size:14px;margin:4px 0}
+.figwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:700px){.ans{grid-template-columns:1fr}.fig{min-width:680px;max-height:none}.band{padding-top:14px}h1{font-size:28px}}
+@media(max-width:700px) and (orientation:portrait){.rot{display:block}}
+@media(max-height:520px){.fig{max-height:none}}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+@media(prefers-reduced-motion:no-preference){.draw{animation:fade .45s ease-out}@keyframes fade{from{opacity:0}to{opacity:1}}}
+</style></head><body>
+<div class="band">
+<h1>Manifold line-up puzzles: discharge to one shore connection</h1>
+<p class="sub">Choose a level, set a new exercise and let cadets work out the Y-piece, U-piece and jumper arrangement on the model. Click any line label to set your own exercise.</p>
+<div class="bar">
+ <div class="grp" id="lv"><span>Level</span></div>
+ <button class="go" id="new">New exercise</button>
+ <div class="grp" id="sd"><span>Discharge side</span></div>
+ <div class="grp" id="tk"><span>Shore near No</span></div>
+</div>
+<div class="task" id="task"></div>
+<p class="rot">Turn the phone sideways for a bigger diagram, or swipe it left and right.</p><div class="figwrap"><div class="fig"><svg id="svg" viewBox="0 0 1000 650" role="img" aria-label="Manifold plan view"></svg></div></div>
+<div class="bar" style="margin-top:10px">
+ <button id="show">Show answer</button>
+ <button id="prev" aria-label="Previous answer">◀</button><span id="cnt" class="hint"></span><button id="next" aria-label="Next answer">▶</button>
+ <button id="pumps">Show pump connections</button>
+ <button id="copy">Copy exercise + answer</button><span id="msg" class="hint"></span>
+</div>
+<div class="ans">
+ <div class="panel"><h2>Answer</h2><div id="atext">Hidden. Let the cadets try first.</div></div>
+ <div class="panel"><h2>Rules for cadets</h2>
+ <ol>
+ <li>Each pump can feed only one line at a time (pump connections are hidden from cadets).</li>
+ <li>Discharge from one side only, through one shore hose.</li>
+ <li>Y-piece and U-piece fit adjacent connections only. A jumper hose can join any two connections on the same side.</li>
+ <li>An idle line can be used as a pass-through if its tank suction valves are shut.</li>
+ <li>Blank every connection not in use. Aim for the fewest fittings, and use jumpers only where a Y-piece or U-piece can't do the job.</li>
+ </ol></div>
+</div>
+<div class="panel" style="margin-top:18px"><h2>Pump-to-line connections (teacher's reference)</h2>
+<table><tr><th>Pump</th><th>Position</th><th>Lines</th></tr>
+<tr><td>No 1</td><td>Fwd, port</td><td>1P, 1S, 2P</td></tr>
+<tr><td>No 2</td><td>Fwd, stbd</td><td>2S, 3P, 3S</td></tr>
+<tr><td>No 3</td><td>Aft, port</td><td>4P, 4S, 5P</td></tr>
+<tr><td>No 4</td><td>Aft, stbd</td><td>5S, 6P, 6S</td></tr></table></div>
+</div>
+<script>{
+// Manifold line-up solver
+// Positions aft -> fwd
+const NAMES = ['6S','6P','5S','5P','4S','4P','3S','3P','2S','2P','1S','1P'];
+const PUMP_LINES = {1:['1P','1S','2P'],2:['2S','3P','3S'],3:['4P','4S','5P'],4:['5S','6P','6S']};
+const PUMP_OF = {}; for (const p in PUMP_LINES) for (const l of PUMP_LINES[p]) PUMP_OF[l] = +p;
+const IDX = {}; NAMES.forEach((n,i)=>IDX[n]=i);
+const OTHER = {P:'S', S:'P'}; // manifold side: 'P' port, 'S' stbd
+
+// active: array of line indices; side: 'P'|'S' discharge side; tank: 1..6 shore near this tank
+// returns {min, solutions:[...]} ; solution = {shore:{type,lines}, links:[{side,a,b,type}], idle:[...] }
+function solve(active, side, tank, opts={}) {
+  const maxIdle = opts.maxIdle ?? 2, maxFit = opts.maxFit ?? 7, maxSol = opts.maxSol ?? 500;
+  const activeSet = new Set(active);
+  const sIdx = 2*(6-tank), pIdx = sIdx+1; // tank's S and P line positions
+  const tankLines = [sIdx, pIdx];
+  // shore options
+  const shoreOpts = [];
+  for (const t of tankLines) shoreOpts.push({type:'direct', lines:[t], cost:0});
+  const seen = new Set();
+  for (const t of tankLines) for (const n of [t-1,t+1]) {
+    if (n<0||n>11) continue; const a=Math.min(t,n), b=Math.max(t,n);
+    const k=a+'-'+b; if (seen.has(k)) continue; seen.add(k);
+    shoreOpts.push({type:'Y', lines:[a,b], cost:1});
+  }
+  for (let limit=0; limit<=maxFit; limit++) {
+    const out = new Map();
+    for (const so of shoreOpts) {
+      if (so.cost>limit) continue;
+      const used = new Set(so.lines);
+      // tails: {line, next side}
+      const tails = so.lines.map(l=>({line:l, next:OTHER[side]}));
+      const links = [];
+      dfs(tails, used, links, so.cost);
+      function dfs(tails, used, links, cost) {
+        if (out.size>=maxSol) return;
+        // all active covered and tails active?
+        let covered = true; for (const a of activeSet) if (!used.has(a)) { covered=false; break; }
+        const idleCount = [...used].filter(l=>!activeSet.has(l)).length;
+        if (covered && tails.every(t=>activeSet.has(t.line)) && cost===limit) {
+          const sol = {shore:{type:so.type, lines:so.lines.slice()}, links:links.map(x=>({...x})), idle:[...used].filter(l=>!activeSet.has(l)).sort((a,b)=>a-b)};
+          out.set(key(sol), sol);
+          return;
+        }
+        if (cost>=limit) return;
+        for (let ti=0; ti<tails.length; ti++) {
+          const t = tails[ti];
+          for (let n=0; n<12; n++) {
+            if (used.has(n)) continue;
+            const isIdle = !activeSet.has(n);
+            if (isIdle && idleCount>=maxIdle) continue;
+            const type = Math.abs(n-t.line)===1 ? 'U' : 'J';
+            used.add(n);
+            links.push({side:t.next, a:Math.min(t.line,n), b:Math.max(t.line,n), type});
+            const nt = tails.slice(); nt[ti] = {line:n, next:OTHER[t.next]};
+            dfs(nt, used, links, cost+1);
+            links.pop(); used.delete(n);
+          }
+        }
+      }
+    }
+    if (out.size) return {min:limit, solutions:[...out.values()]};
+  }
+  return {min:null, solutions:[]};
+}
+function key(sol){
+  return sol.shore.type+':'+sol.shore.lines.join(',')+'|'+sol.links.map(l=>l.side+l.a+'-'+l.b+l.type).sort().join(';');
+}
+function describe(sol, side){
+  const sd = s=> s==='P'?'Port':'Stbd';
+  const parts = [];
+  if (sol.shore.type==='Y') parts.push(`${sd(side)}: Y-piece on ${NAMES[sol.shore.lines[0]]} + ${NAMES[sol.shore.lines[1]]} to shore`);
+  else parts.push(`${sd(side)}: shore hose direct on ${NAMES[sol.shore.lines[0]]}`);
+  for (const l of sol.links) parts.push(`${sd(l.side)}: ${l.type==='U'?'U-piece':'Jumper'} ${NAMES[l.a]} - ${NAMES[l.b]}`);
+  if (sol.idle.length) parts.push(`Pass-through (idle) line: ${sol.idle.map(i=>NAMES[i]).join(', ')}`);
+  return parts.join('\n');
+}
+
+const $=id=>document.getElementById(id);
+const st={level:4, active:[], side:'P', tank:1, res:null, show:false, i:0, pumps:false};
+const X=i=>110+i*70, YP=190, YS=450, YM=320;
+const isP=i=>NAMES[i].endsWith('P');
+function rnd(n){return Math.floor(Math.random()*n)}
+function newEx(){
+  for(let t=0;t<80;t++){
+    const ps=[1,2,3,4].sort(()=>Math.random()-.5).slice(0,st.level);
+    st.active=ps.map(p=>IDX[PUMP_LINES[p][rnd(3)]]);
+    st.side=Math.random()<.5?'P':'S'; st.tank=1+rnd(6);
+    compute(); if(st.res.min>0) break;
+  }
+  st.show=false; st.i=0; render();
+}
+function compute(){
+  const r=solve(st.active,st.side,st.tank,{maxSol:400});
+  const jn=s=>s.links.filter(l=>l.type==='J').length;
+  r.solutions.sort((a,b)=>jn(a)-jn(b)||a.idle.length-b.idle.length||(b.shore.type==='Y')-(a.shore.type==='Y'));
+  r.bestJ=r.solutions.length?jn(r.solutions[0]):0; r.jn=jn; st.res=r;
+}
+function toggleLine(i){
+  const p=PUMP_OF[NAMES[i]];
+  if(st.active.includes(i)) st.active=st.active.filter(x=>x!==i);
+  else st.active=st.active.filter(x=>PUMP_OF[NAMES[x]]!==p).concat(i);
+  compute(); st.show=false; st.i=0; render();
+}
+function sortedNames(){return st.active.slice().sort((a,b)=>b-a).map(i=>NAMES[i])}
+function render(){
+  $('lv').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===st.level));
+  $('sd').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.side));
+  $('tk').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===st.tank));
+  const sd=st.side==='P'?'Port':'Starboard';
+  $('task').innerHTML=`<div><small>Lines with cargo</small><b>${sortedNames().join(' · ')||'None set'}</b></div>
+   <div><small>Discharge side</small><b>${sd}</b></div><div><small>Shore connection</small><b>Near No ${st.tank} ${st.side==='P'?'port':'stbd'} manifold</b></div>
+   <div><small>Pumps in use</small><b>${st.active.length}</b></div>`;
+  drawSvg(); answerText();
+  $('show').textContent=st.show?'Hide answer':'Show answer';
+  $('pumps').classList.toggle('on',st.pumps);
+}
+function answerText(){
+  const r=st.res, n=r?r.solutions.length:0;
+  $('cnt').textContent=st.show&&n?`Answer ${st.i+1} of ${n}`:'';
+  if(!st.active.length){$('atext').textContent='Set at least one line with cargo.';return}
+  if(!st.show){$('atext').innerHTML='Hidden. Let the cadets try first.';return}
+  if(!n){$('atext').textContent='No arrangement found under these rules.';return}
+  const s=r.solutions[st.i], best=r.jn(s)===r.bestJ;
+  $('atext').innerHTML=`<div>Minimum fittings: <b>${r.min}</b>${best?'<span class="tag">Best answer</span>':'<span class="tag alt">Also correct (more jumpers)</span>'}</div>
+   <ol>${steps(s).map(x=>`<li>${x}</li>`).join('')}</ol>`;
+}
+function steps(s){
+  const sd=v=>v==='P'?'Port':'Stbd', out=[];
+  if(s.shore.type==='Y') out.push(`${sd(st.side)}: Y-piece on ${NAMES[s.shore.lines[0]]} + ${NAMES[s.shore.lines[1]]}, hose to shore`);
+  else out.push(`${sd(st.side)}: shore hose direct on ${NAMES[s.shore.lines[0]]}`);
+  s.links.forEach(l=>out.push(`${sd(l.side)}: ${l.type==='U'?'U-piece':'Jumper hose'} ${NAMES[l.a]} to ${NAMES[l.b]}`));
+  if(s.idle.length) out.push(`Pass-through on idle line ${s.idle.map(i=>NAMES[i]).join(', ')} (tank suction valves shut)`);
+  out.push('Blank all other connections');
+  return out;
+}
+function drawSvg(){
+  const sol=st.show&&st.res&&st.res.solutions[st.i];
+  const used=new Set(st.active.concat(sol?sol.idle:[]));
+  const fitted=new Set(); // "i:P" ends
+  let g='';
+  // titles
+  g+=`<text x="44" y="${YP+5}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--p)">PORT</text>`;
+  g+=`<text x="44" y="${YS+5}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--s)">STBD</text>`;
+  g+=`<text x="40" y="${YM+5}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--mut)">AFT</text><text x="960" y="${YM+5}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--mut)">FWD</text>`;
+  // lines
+  for(let i=0;i<12;i++){
+    const a=st.active.includes(i), idle=sol&&sol.idle.includes(i);
+    const c=isP(i)?(a||idle?'var(--p)':'var(--pf)'):(a||idle?'var(--s)':'var(--sf)');
+    g+=`<line x1="${X(i)}" y1="${YP}" x2="${X(i)}" y2="${YS}" stroke="${c}" stroke-width="${a?7:idle?6:3}" ${idle?'stroke-dasharray="10 7"':''}/>`;
+    for(const y of [YP,YS]) g+=`<rect x="${X(i)-15}" y="${y-4}" width="30" height="8" rx="2" fill="${c}"/>`;
+  }
+  // fittings
+  if(sol){
+    const out=v=>v==='P'?-1:1, yEnd=v=>v==='P'?YP:YS;
+    const sh=sol.shore, sy=yEnd(st.side), o=out(st.side);
+    const tx=sh.lines.reduce((t,l)=>t+X(l),0)/sh.lines.length;
+    const boxY=st.side==='P'?18:YS+146;
+    if(sh.type==='Y'){
+      const [a,b]=sh.lines; fitted.add(a+st.side); fitted.add(b+st.side);
+      g+=`<path class="draw" d="M${X(a)} ${sy+o*4} L${X(a)} ${sy+o*16} L${tx} ${sy+o*40} M${X(b)} ${sy+o*4} L${X(b)} ${sy+o*16} L${tx} ${sy+o*40}" stroke="var(--fit)" stroke-width="7" fill="none" stroke-linejoin="round"/>`;
+      g+=`<path class="draw" d="M${tx} ${sy+o*40} L${tx} ${st.side==='P'?boxY+44:boxY}" stroke="var(--hose)" stroke-width="6" fill="none"/>`;
+    } else {
+      const a=sh.lines[0]; fitted.add(a+st.side);
+      g+=`<path class="draw" d="M${X(a)} ${sy+o*4} L${X(a)} ${st.side==='P'?boxY+44:boxY}" stroke="var(--hose)" stroke-width="6" fill="none"/>`;
+    }
+    g+=`<rect x="${tx-46}" y="${boxY}" width="92" height="44" rx="6" fill="var(--hose)"/><text x="${tx}" y="${boxY+28}" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">SHORE</text>`;
+    let depth={P:0,S:0};
+    sol.links.forEach(l=>{
+      const y=yEnd(l.side), oo=out(l.side); fitted.add(l.a+l.side); fitted.add(l.b+l.side);
+      if(l.type==='U'){
+        g+=`<path class="draw" d="M${X(l.a)} ${y+oo*4} L${X(l.a)} ${y+oo*26} L${X(l.b)} ${y+oo*26} L${X(l.b)} ${y+oo*4}" stroke="var(--fit)" stroke-width="8" fill="none" stroke-linejoin="round"/>`;
+      } else {
+        const d=52+depth[l.side]*24; depth[l.side]++;
+        g+=`<path class="draw" d="M${X(l.a)} ${y+oo*4} C${X(l.a)} ${y+oo*(d+30)} ${X(l.b)} ${y+oo*(d+30)} ${X(l.b)} ${y+oo*4}" stroke="var(--fit)" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+      }
+    });
+    // blanks
+    used.forEach(i=>['P','S'].forEach(v=>{ if(!fitted.has(i+v)){const y=yEnd(v);
+      g+=`<rect x="${X(i)-17}" y="${y+out(v)*6-(v==='P'?6:0)}" width="34" height="6" fill="var(--mut)"/><text x="${X(i)}" y="${y+out(v)*22+5}" text-anchor="middle" font-size="12" fill="var(--mut)">blank</text>`;}}));
+  } else {
+    const tx=(X(2*(6-st.tank))+X(2*(6-st.tank)+1))/2, boxY=st.side==='P'?18:YS+146;
+    g+=`<rect x="${tx-46}" y="${boxY}" width="92" height="44" rx="6" fill="none" stroke="var(--hose)" stroke-width="3" stroke-dasharray="6 5"/><text x="${tx}" y="${boxY+28}" text-anchor="middle" fill="var(--hose)" font-size="16" font-weight="700">SHORE</text>`;
+  }
+  // labels (clickable)
+  for(let i=0;i<12;i++){
+    const a=st.active.includes(i), c=isP(i)?'var(--p)':'var(--s)';
+    g+=`<g class="lbl" data-i="${i}" tabindex="0" role="button" aria-label="Toggle line ${NAMES[i]}"><rect x="${X(i)-24}" y="${YM-16}" width="48" height="32" rx="16" fill="${a?c:'var(--bg)'}" stroke="${c}" stroke-width="2"/>
+     <text x="${X(i)}" y="${YM+6}" text-anchor="middle" font-size="16" font-weight="700" fill="${a?'#fff':c}">${NAMES[i]}</text>
+     ${st.pumps?`<text x="${X(i)}" y="${YM+36}" text-anchor="middle" font-size="12" fill="var(--mut)">No${PUMP_OF[NAMES[i]]}</text>`:''}</g>`;
+  }
+  $('svg').innerHTML=g;
+  $('svg').querySelectorAll('.lbl').forEach(el=>{const f=()=>toggleLine(+el.dataset.i);el.onclick=f;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
+}
+// controls
+[1,2,3,4].forEach(v=>{const b=document.createElement('button');b.textContent=v+(v===1?' pump':' pumps');b.dataset.v=v;b.onclick=()=>{st.level=v;newEx()};$('lv').append(b)});
+[['P','Port'],['S','Stbd']].forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.dataset.v=v;b.onclick=()=>{st.side=v;compute();st.show=false;st.i=0;render()};$('sd').append(b)});
+[1,2,3,4,5,6].forEach(v=>{const b=document.createElement('button');b.textContent=v;b.dataset.v=v;b.onclick=()=>{st.tank=v;compute();st.show=false;st.i=0;render()};$('tk').append(b)});
+$('new').onclick=newEx;
+$('show').onclick=()=>{st.show=!st.show;st.i=0;render()};
+$('prev').onclick=()=>{const n=st.res.solutions.length;if(!n)return;st.show=true;st.i=(st.i-1+n)%n;render()};
+$('next').onclick=()=>{const n=st.res.solutions.length;if(!n)return;st.show=true;st.i=(st.i+1)%n;render()};
+$('pumps').onclick=()=>{st.pumps=!st.pumps;render()};
+$('copy').onclick=async()=>{
+  const s=st.res.solutions[0]; let t=`Exercise: lines with cargo ${sortedNames().join(', ')}. Discharge ${st.side==='P'?'port':'starboard'} side, shore connection near No ${st.tank} manifold.`;
+  if(s) t+=`\n\nAnswer (minimum ${st.res.min} fittings):\n`+steps(s).map((x,k)=>`${k+1}. ${x}`).join('\n');
+  try{await navigator.clipboard.writeText(t);$('msg').textContent='Copied'}catch(e){$('msg').textContent='Copy not allowed here'}
+  setTimeout(()=>$('msg').textContent='',2000);
+};
+document.addEventListener('keydown',e=>{if(!st.show||e.target.closest('.lbl'))return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
+// start mid-use with the 4-pump example
+st.active=['2P','2S','5P','5S'].map(n=>IDX[n]); st.side='P'; st.tank=2; compute(); render();
+}
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script></body></html>
