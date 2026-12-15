@@ -82,6 +82,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 <tr><td>No 3</td><td>Aft, port</td><td>4P, 4S, 5P</td></tr>
 <tr><td>No 4</td><td>Aft, stbd</td><td>5S, 6P, 6S</td></tr></table></div>
 </div>
+<footer class="band" style="padding-top:0;color:var(--mut);font-size:13px">© 2026 Capt. Ashish Bal Dikshit (Capt_ABD). All rights reserved. For training use only; not to be copied, modified or redistributed without written permission.<br>Anonymous usage counts only (no personal data, no cookies), via GoatCounter.</footer>
 <script>{
 // Manifold line-up solver
 // Positions aft -> fwd
@@ -161,6 +162,7 @@ function describe(sol, side){
 }
 
 const $=id=>document.getElementById(id);
+const gc=(path,title)=>{try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:path,title:title||path,event:true})}catch(e){}};
 const st={level:4, active:[], side:'P', tank:1, res:null, show:false, i:0, pumps:false};
 const X=i=>110+i*70, YP=190, YS=450, YM=320;
 const isP=i=>NAMES[i].endsWith('P');
@@ -277,11 +279,11 @@ function drawSvg(){
   $('svg').querySelectorAll('.lbl').forEach(el=>{const f=()=>toggleLine(+el.dataset.i);el.onclick=f;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
 }
 // controls
-[1,2,3,4].forEach(v=>{const b=document.createElement('button');b.textContent=v+(v===1?' pump':' pumps');b.dataset.v=v;b.onclick=()=>{st.level=v;newEx()};$('lv').append(b)});
+[1,2,3,4].forEach(v=>{const b=document.createElement('button');b.textContent=v+(v===1?' pump':' pumps');b.dataset.v=v;b.onclick=()=>{st.level=v;newEx();gc('exercise-level-'+v,'New exercise, level '+v)};$('lv').append(b)});
 [['P','Port'],['S','Stbd']].forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.dataset.v=v;b.onclick=()=>{st.side=v;compute();st.show=false;st.i=0;render()};$('sd').append(b)});
 [1,2,3,4,5,6].forEach(v=>{const b=document.createElement('button');b.textContent=v;b.dataset.v=v;b.onclick=()=>{st.tank=v;compute();st.show=false;st.i=0;render()};$('tk').append(b)});
-$('new').onclick=newEx;
-$('show').onclick=()=>{st.show=!st.show;st.i=0;render()};
+$('new').onclick=()=>{newEx();gc('exercise-level-'+st.level,'New exercise, level '+st.level)};
+$('show').onclick=()=>{st.show=!st.show;st.i=0;render();if(st.show)gc('answer-shown','Answer shown')};
 $('prev').onclick=()=>{const n=st.res.solutions.length;if(!n)return;st.show=true;st.i=(st.i-1+n)%n;render()};
 $('next').onclick=()=>{const n=st.res.solutions.length;if(!n)return;st.show=true;st.i=(st.i+1)%n;render()};
 $('pumps').onclick=()=>{st.pumps=!st.pumps;render()};
@@ -295,4 +297,7 @@ document.addEventListener('keydown',e=>{if(!st.show||e.target.closest('.lbl'))re
 // start mid-use with the 4-pump example
 st.active=['2P','2S','5P','5S'].map(n=>IDX[n]); st.side='P'; st.tank=2; compute(); render();
 }
-if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script></body></html>
+addEventListener('appinstalled',()=>gc('app-installed','App installed'));
+addEventListener('load',()=>setTimeout(()=>{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)gc('opened-as-app','Opened as installed app')},1500));
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script><script data-goatcounter="https://capt-abd.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>
